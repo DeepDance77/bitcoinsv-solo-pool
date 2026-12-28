@@ -17,6 +17,9 @@ Stand: Die Node wird aus dem Quelltext gebaut. Der **Docker-Container wurde noch
 ## Einstellungen
 `BSV_NETWORK` (main/test/regtest), `DBCACHE_MB`, `MAX_CONNECTIONS`, `PRUNE_MB`, `RPC_ALLOW_IP`, optional `MAXMEMPOOL_MB` und `BLOCK_MAX_BYTES`.
 
+## Pflicht-Parameter (im CI-Lauf gemessen)
+Die BSV-Node startet **nicht**, wenn `-excessiveblocksize` und `-maxstackmemoryusageconsensus` fehlen (Meldung „Mandatory consensus parameter is not set“). Der Entrypoint setzt beide auf `0` (= unbegrenzt), damit die Node nie einen gültigen Block der Kette ablehnt. Eigene Grenzen: `EXCESSIVE_BLOCK_SIZE`, `MAX_STACK_MEMORY_CONSENSUS`.
+
 ## Prune (Standard 750 MiB)
 - Die Node akzeptiert `-prune` erst ab **550 MiB** (`MIN_DISK_SPACE_FOR_BLOCK_FILES` im Quelltext). Werte darunter (außer 0 und 1) brechen den Start ab, der Entrypoint lehnt sie schon vorher ab.
 - Standard dieses Projekts: **750 MiB**.

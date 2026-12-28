@@ -76,6 +76,8 @@ class EntrypointTest(unittest.TestCase):
         self.assertIn("-blockmaxsize=8000000", line)
         self.assertIn("-maxmempool=300", line)
         self.assertNotIn("-disablewallet", line)
+        self.assertIn("-excessiveblocksize=0", line)               # Pflicht-Parameter, sonst startet die Node nicht
+        self.assertIn("-maxstackmemoryusageconsensus=0", line)     # Pflicht-Parameter, sonst startet die Node nicht
 
     def test_rpcauth_hash_matches_core_scheme(self):
         run({}, self.data, self.sec)

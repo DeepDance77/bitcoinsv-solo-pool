@@ -47,9 +47,9 @@ jobs:
       - name: Zwei verbundene Regtest-Nodes starten
         run: |
           docker run -d --name n1 --network host --entrypoint sh bitcoinsv-node:ci -c \
-            'mkdir -p /tmp/d1 && exec bitcoind -regtest -printtoconsole -datadir=/tmp/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 -port=19002 -listen=1'
+            'mkdir -p /tmp/d1 && exec bitcoind -regtest -printtoconsole -datadir=/tmp/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 -port=19002 -listen=1 -excessiveblocksize=0 -maxstackmemoryusageconsensus=0'
           docker run -d --name n2 --network host --entrypoint sh bitcoinsv-node:ci -c \
-            'mkdir -p /tmp/d2 && exec bitcoind -regtest -printtoconsole -datadir=/tmp/d2 -rpcuser=u -rpcpassword=p -rpcport=19005 -port=19004 -listen=0 -connect=127.0.0.1:19002'
+            'mkdir -p /tmp/d2 && exec bitcoind -regtest -printtoconsole -datadir=/tmp/d2 -rpcuser=u -rpcpassword=p -rpcport=19005 -port=19004 -listen=0 -connect=127.0.0.1:19002 -excessiveblocksize=0 -maxstackmemoryusageconsensus=0'
           for i in $(seq 1 60); do docker exec n1 bitcoin-cli -regtest -datadir=/tmp/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 getblockchaininfo >/dev/null 2>&1 && break; sleep 2; done
           sleep 5
           docker exec n1 bitcoin-cli -regtest -datadir=/tmp/d1 -rpcuser=u -rpcpassword=p -rpcport=19001 getconnectioncount

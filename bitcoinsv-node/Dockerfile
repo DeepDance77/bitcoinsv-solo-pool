@@ -20,6 +20,7 @@ RUN set -eux; \
 WORKDIR /src
 RUN set -eux; \
     cmake -GNinja -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_PROD_BUILD=ON \
+        -DCMAKE_C_FLAGS="-Wno-error=address" -DCMAKE_CXX_FLAGS="-Wno-error=address" \
         -DENABLE_TCMALLOC=OFF -DBUILD_BITCOIN_WALLET=OFF -DBUILD_BITCOIN_ZMQ=OFF -DBUILD_BITCOIN_UPNP=OFF \
         -DBUILD_BITCOIN_TX=OFF -DBUILD_BITCOIN_MINER=OFF -DBUILD_BITCOIN_BENCH=OFF; \
     cmake --build build --target bitcoind bitcoin-cli; \
