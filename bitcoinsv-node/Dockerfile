@@ -12,7 +12,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build pkgconf python3 \
         libssl-dev libevent-dev libboost-chrono-dev libboost-filesystem-dev libboost-program-options-dev libboost-thread-dev \
-        libboost-system-dev; \
+        libboost-system-dev libboost-test-dev; \
     test -n "${BSV_REPO}" && test -n "${BSV_TAG}" && test -n "${BSV_COMMIT}"; \
     git clone --depth 1 --branch "${BSV_TAG}" "${BSV_REPO}" /src; \
     test "$(git -C /src rev-parse HEAD)" = "${BSV_COMMIT}"
