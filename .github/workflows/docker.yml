@@ -1,0 +1,51 @@
+name: Docker
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Pool-Image (amd64 + arm64), ohne Veroeffentlichung
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+  node:
+    # Die Node wird aus dem Quelltext gebaut (dauert lange); deshalb nativ pro Architektur, ohne Emulation.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quelle pruefen
+        run: |
+          grep -v '^#' bitcoinsv-node/versions.env >> "$GITHUB_ENV"
+          for k in BSV_REPO BSV_TAG BSV_COMMIT; do
+            v=$(grep "^$k=" bitcoinsv-node/versions.env | cut -d= -f2)
+            if [ -z "$v" ]; then echo "FEHLER: $k in bitcoinsv-node/versions.env ist leer (siehe docs/03-node.md)."; exit 1; fi
+          done
+      - uses: docker/setup-buildx-action@v3
+      - name: Node-Image (ohne Veroeffentlichung)
+        uses: docker/build-push-action@v6
+        with:
+          context: bitcoinsv-node
+          push: false
+          build-args: |
+            BSV_REPO=${{ env.BSV_REPO }}
+            BSV_TAG=${{ env.BSV_TAG }}
+            BSV_COMMIT=${{ env.BSV_COMMIT }}

@@ -1,0 +1,43 @@
+manifestVersion: 1
+id: ppc-solo-bitcoinsv
+category: altcoin
+name: Bitcoin SV Solo Pool
+version: "__VERSION__"
+tagline: Bitcoin SV full node with your own solo mining pool
+description: >-
+  Bitcoin SV Solo Pool runs a pruned Bitcoin SV full node (Bitcoin SV Node) and a Stratum V1 solo mining pool for SHA256d miners
+  (Bitaxe, NerdAxe, Antminer, Whatsminer, CGMiner and others) in a single app.
+
+
+  This is real solo mining: there is no pool fee and no shared payout. If one of your miners finds a valid block, the
+  block reward goes straight to the Bitcoin SV address you enter in the dashboard. The app never asks for or stores private keys.
+
+
+  Miner connection:
+    - URL: `stratum+tcp://<your-device-ip>:9886`
+    - Username: `<your BSV address (starts with 1 or 3)>.<worker name>`
+    - Password: anything (e.g. `x`)
+
+
+  Notes:
+    - The node runs pruned (about 750 MiB target, the real disk use stays well above that) and must still download and verify the whole Bitcoin SV blockchain first. This takes a long time.
+    - Bitcoin SV addresses look exactly like Bitcoin addresses. Make sure your wallet really is a BSV wallet.
+    - The pool hands out work only after the node is synchronized and a payout address is set.
+    - Open the dashboard through the device IP address so the dashboard shows the right miner address.
+    - The dashboard has no password. Only use it inside your home network and never expose its port to the internet.
+    - Status: new software. Nothing has been tested on a real Bitcoin SV node yet (see the repository for what was and was not tested). Not released as production ready.
+developer: Bitcoin SV Solo Pool contributors
+website: https://github.com/__GITHUB_OWNER__/bitcoinsv-solo-pool
+repo: https://github.com/__GITHUB_OWNER__/bitcoinsv-solo-pool
+support: https://github.com/__GITHUB_OWNER__/bitcoinsv-solo-pool/issues
+submitter: Bitcoin SV Solo Pool contributors
+submission: https://github.com/__GITHUB_OWNER__/bitcoinsv-solo-pool
+dependencies: []
+port: 8794
+icon: https://raw.githubusercontent.com/__GITHUB_OWNER__/__STORE_REPO__/main/ppc-solo-bitcoinsv/icon.svg?rev=2
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  See the project changelog: https://github.com/__GITHUB_OWNER__/bitcoinsv-solo-pool/blob/main/CHANGELOG.md
