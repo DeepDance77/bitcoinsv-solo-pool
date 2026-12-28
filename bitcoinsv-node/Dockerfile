@@ -27,15 +27,21 @@ RUN set -eux; \
       p="$(find build -type f -name "$b" -perm -u+x | head -n 1)"; test -n "$p"; \
       strip "$p"; install -m 0755 "$p" "/usr/local/bin/$b"; \
     done; \
-    if ldd /usr/local/bin/bitcoind | grep -qiE "tcmalloc|jemalloc"; then echo "FEHLER: bitcoind nutzt einen fremden Allokator" >&2; exit 1; fi
+    if ldd /usr/local/bin/bitcoind | grep -qiE "tcmalloc|jemalloc"; then echo "FEHLER: bitcoind nutzt einen fremden Allokator" >&2; exit 1; fi; \
+    mkdir -p /libs; \
+    for b in bitcoind bitcoin-cli; do \
+      for l in $(ldd "/usr/local/bin/$b" | awk '/(boost|libevent|libssl|libcrypto)/ {print $3}'); do cp -L "$l" /libs/; done; \
+    done; \
+    ls /libs
 
 FROM debian:trixie-slim
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates tini openssl libatomic1 \
-        'libevent-2.1-*' 'libevent-pthreads-2.1-*' 'libssl3*' \
-        'libboost-chrono1.*' 'libboost-filesystem1.*' 'libboost-program-options1.*' 'libboost-thread1.*' 'libboost-system1.*'; \
+    apt-get install -y --no-install-recommends ca-certificates tini openssl libatomic1; \
     rm -rf /var/lib/apt/lists/*
+# Boost, libevent und OpenSSL kommen aus der Build-Stufe (gleiche Versionen wie beim Bau), damit keine Paketnamen geraten werden muessen.
+COPY --from=build /libs/ /usr/local/lib/bsv/
+ENV LD_LIBRARY_PATH=/usr/local/lib/bsv
 COPY --from=build /usr/local/bin/bitcoind /usr/local/bin/bitcoin-cli /usr/local/bin/
 RUN ldd /usr/local/bin/bitcoind | grep -i "not found" && exit 1 || true
 
