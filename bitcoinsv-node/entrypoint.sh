@@ -84,12 +84,13 @@ mv "$tmpc" "$CONF"
 
 # Pflicht-Parameter der Node (ohne sie startet bitcoind nicht, im CI-Lauf gemessen): -excessiveblocksize und -maxstackmemoryusageconsensus.
 # 0 = unbegrenzt. Das ist bewusst gewaehlt: die Node soll nie einen gueltigen Block der Kette ablehnen und sich dadurch abspalten.
+# Dritter Pflicht-Parameter: -minminingtxfee (BSV pro kB; 0.0000005 = 50 sat/kB, eigene Wahl, kein Konsens-Wert).
 # Wer eigene Grenzen will, setzt EXCESSIVE_BLOCK_SIZE / MAX_STACK_MEMORY_CONSENSUS (z. B. 4GB).
 # -rpcthreads/-rpcworkqueue: mehr Luft fuer kurze Lastspitzen (Standard 4 Threads / Warteschlange 16). Long-Poll ist im Pool
 # standardmaessig aus (siehe stratum/bsvpool/template_manager.py), weil er je einen RPC-Thread bis zum naechsten Block belegt.
 set -- "-conf=$CONF" "-datadir=$DATA_DIR" \
   "-rpcbind=0.0.0.0" "-rpcport=$RPC_PORT" \
-  "-dbcache=512" "-coinsdbcache=$DBCACHE_MB" "-maxmempool=${MAXMEMPOOL_MB:-300}" "-excessiveblocksize=${EXCESSIVE_BLOCK_SIZE:-0}" "-maxstackmemoryusageconsensus=${MAX_STACK_MEMORY_CONSENSUS:-0}" "-blockmaxsize=${BLOCK_MAX_BYTES:-8000000}" "-maxconnections=$MAX_CONNECTIONS" \
+  "-dbcache=512" "-coinsdbcache=$DBCACHE_MB" "-maxmempool=${MAXMEMPOOL_MB:-300}" "-excessiveblocksize=${EXCESSIVE_BLOCK_SIZE:-0}" "-maxstackmemoryusageconsensus=${MAX_STACK_MEMORY_CONSENSUS:-0}" "-minminingtxfee=${MIN_MINING_TX_FEE:-0.00000050}" "-blockmaxsize=${BLOCK_MAX_BYTES:-8000000}" "-maxconnections=$MAX_CONNECTIONS" \
   "-rpcthreads=8" "-rpcworkqueue=64"
 OLD_IFS="$IFS"; IFS=","
 for net in $RPC_ALLOW_IP; do
